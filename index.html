@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Student Attendance Tracker</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      margin: 0;
+      background-color: #f5f5f5;
+    }
+    .container {
+      max-width: 800px;
+      margin: auto;
+      padding: 20px;
+      background: #fff;
+      margin-top: 50px;
+      border-radius: 8px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+    }
+    h2 {
+      text-align: center;
+    }
+    .login-form, .dashboard, .attendance-report {
+      display: none;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 20px;
+    }
+    th, td {
+      padding: 10px;
+      border: 1px solid #ccc;
+    }
+    .btn {
+      padding: 8px 16px;
+      margin-top: 10px;
+      background-color: #4CAF50;
+      color: white;
+      border: none;
+      cursor: pointer;
+      border-radius: 4px;
+    }
+    .btn:hover {
+      background-color: #45a049;
+    }
+    .notification {
+      margin-top: 10px;
+      color: green;
+    }
+  </style>
+</head>
+<body>
+
+<div class="container">
+  <h2>Student Attendance Tracker</h2>
+
+  <!-- Login Form -->
+  <div class="login-form">
+    <label>Username:</label><br/>
+    <input type="text" id="username"><br/><br/>
+    <label>Password:</label><br/>
+    <input type="password" id="password"><br/><br/>
+    <button class="btn" onclick="login()">Login</button>
+    <p id="loginMessage" class="notification"></p>
+  </div>
+
+  <!-- Dashboard (Faculty Only) -->
+  <div class="dashboard">
+    <h3>Mark Attendance (Faculty)</h3>
+    <table>
+      <thead>
+        <tr>
+          <th>Student Name</th>
+          <th>Mark Present</th>
+        </tr>
+      </thead>
+      <tbody id="attendanceTable">
+        <!-- Populated with JS -->
+      </tbody>
+    </table>
+    <button class="btn" onclick="submitAttendance()">Submit Attendance</button>
+    <p id="submitMessage" class="notification"></p>
+  </div>
+
+  <!-- Attendance Report (Student Only) -->
+  <div class="attendance-report">
+    <h3>Your Attendance Report</h3>
+    <p id="reportContent"></p>
+  </div>
+</div>
+
+<script>
+  const students = [
+    { name: 'Alice', attendance: 0, total: 0 },
+    { name: 'Bob', attendance: 0, total: 0 },
+    { name: 'Charlie', attendance: 0, total: 0 }
+  ];
+
+  const users = {
+    'faculty': { password: '123', role: 'faculty' },
+    'alice': { password: '123', role: 'student', studentIndex: 0 },
+    'bob': { password: '123', role: 'student', studentIndex: 1 },
+    'charlie': { password: '123', role: 'student', studentIndex: 2 }
+  };
+
+  document.querySelector('.login-form').style.display = 'block';
+
+  function login() {
+    const uname = document.getElementById('username').value.toLowerCase();
+    const pass = document.getElementById('password').value;
+    const loginMsg = document.getElementById('loginMessage');
+
+    if (users[uname] && users[uname].password === pass) {
+      loginMsg.textContent = 'Login successful!';
+      document.querySelector('.login-form').style.display = 'none';
+
+      if (users[uname].role === 'faculty') {
+        showFacultyDashboard();
+      } else {
+        showStudentReport(users[uname].studentIndex);
+      }
+    } else {
+      loginMsg.textContent = 'Invalid credentials.';
+    }
+  }
+
+  function showFacultyDashboard() {
+    const tableBody = document.getElementById('attendanceTable');
+    tableBody.innerHTML = '';
+    students.forEach((student, index) => {
+      const row = `
+        <tr>
+          <td>${student.name}</td>
+          <td><input type="checkbox" id="student_${index}" /></td>
+        </tr>
+      `;
+      tableBody.innerHTML += row;
+    });
+    document.querySelector('.dashboard').style.display = 'block';
+  }
+
+  function submitAttendance() {
+    students.forEach((student, index) => {
+      const checkbox = document.getElementById(`student_${index}`);
+      student.total += 1;
+      if (checkbox.checked) {
+        student.attendance += 1;
+      }
+    });
+    document.getElementById('submitMessage').textContent = 'Attendance submitted successfully!';
+  }
+
+  function showStudentReport(index) {
+    const student = students[index];
+    const percent = student.total === 0 ? 0 : Math.round((student.attendance / student.total) * 100);
+    const report = `
+      Hello, ${student.name}!<br/>
+      Attendance: ${student.attendance} / ${student.total}<br/>
+      Percentage: ${percent}%
+    `;
+    document.getElementById('reportContent').innerHTML = report;
+    document.querySelector('.attendance-report').style.display = 'block';
+  }
+</script>
+
+</body>
+</html>
